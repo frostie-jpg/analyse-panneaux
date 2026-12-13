@@ -43,17 +43,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .wrap { padding-left: max(var(--gouttiere), env(safe-area-inset-left, 0px)); padding-right: max(var(--gouttiere), env(safe-area-inset-right, 0px)); }
 
 /* En-tête, comme celui des enquêtes */
-.top { padding-top: 32px; }
+.top { padding-top: 24px; }
 .top-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px var(--gouttiere); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .brand p.surtitre { color: var(--muted); margin: 0 0 6px; }
 .brand h1 { font-size: clamp(34px, 4.6vw, 64px); line-height: .95; letter-spacing: -.02em; }
 .brand p.chapo { margin: 10px 0 0; color: var(--muted); max-width: 40em; }
-.tabs { display: flex; gap: 0 1.2em; justify-self: end; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 1.6em; }
 .tabs a { text-decoration: none; color: var(--muted); }
 .tabs a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 .tabs a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
-.status { grid-column: 1 / -1; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; min-width: 0; }
-.status::before { content: ""; width: 7px; height: 7px; background: var(--hatch); flex: none; }
+.status { justify-self: end; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; min-width: 0; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--hatch); flex: none; }
 .status[data-tone="ok"]::before { background: var(--ink); }
 .status[data-tone="warn"] { color: var(--warn); }
 .status[data-tone="warn"]::before { background: var(--warn); }
@@ -131,7 +131,7 @@ main { padding-block: var(--gouttiere) 64px; }
 .cat-btn:hover { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 .cat-btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); text-decoration: none; }
 .cat-btn[aria-pressed="true"] .kbd { color: inherit; opacity: .7; border-color: currentColor; }
-.sw { width: 12px; height: 12px; display: inline-block; flex: none; }
+.sw { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
 .sw-nc { background: radial-gradient(circle, var(--ink) 0 .7px, transparent 1px) 0 0 / 4px 4px, var(--hatch-bg); box-shadow: inset 0 0 0 1px var(--ink); }
 .kbd { font-size: 11px; color: var(--muted); border: 1px solid var(--line-soft); padding: 0 4px; }
 .cat-def { margin: 0; font-size: 14px; color: var(--muted); padding: 10px 12px; background: var(--stage); }
@@ -231,7 +231,7 @@ tbody tr:last-child td { border-bottom: 1px solid var(--line); }
 @media (max-width: 900px) {
   :root { --gouttiere: 16px; }
   .top-inner { grid-template-columns: 1fr; }
-  .tabs { justify-self: start; }
+  .status { justify-self: start; }
 }
 @media (max-width: 780px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
@@ -243,22 +243,17 @@ tbody tr:last-child td { border-bottom: 1px solid var(--line); }
 </style>
 
 <nav class="site-nav" id="siteNav" aria-label="Site" hidden>
-  <a class="site-accueil" href="../"><span class="marque" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Mémoire de master<span class="site-libelle-long">&nbsp;— Cyanobactéries</span></a>
-  <a href="../enquetes/">Enquêtes de terrain</a>
-  <a href="./" aria-current="page">Analyse des panneaux</a>
-  <a href="../elements/">Éléments détourés</a>
+  <a class="site-partie" href="./" aria-current="page">Analyse de panneaux</a>
+  <a class="site-accueil" href="../" title="Retour à l’accueil">Info Bloom</a>
 </nav>
 
 <header class="top">
   <div class="top-inner wrap">
-    <div class="brand">
-      <p class="surtitre">Mémoire de master — Signalétique</p>
-      <h1>Analyse des panneaux</h1>
-      <p class="chapo">Part de chaque fonction de communication sur les panneaux d’avertissement cyanobactéries.</p>
-    </div>
+    <div class="brand"><h1>Analyse des panneaux</h1></div>
     <nav class="tabs" aria-label="Vues">
-      <a href="#annoter" id="tab-annoter">Annoter</a>
-      <a href="#comparer" id="tab-comparer">Comparer le corpus</a>
+      <a href="#annoter" id="tab-annoter">Panneau par panneau</a>
+      <a href="../elements/" id="lien-elements" hidden>Détourer les éléments</a>
+      <a href="#comparer" id="tab-comparer">Chiffres et exports</a>
     </nav>
     <div class="status" id="status" role="status">Connexion au corpus…</div>
   </div>
@@ -1228,6 +1223,9 @@ tbody tr:last-child td { border-bottom: 1px solid var(--line); }
         S.mode = "lecture"; S.loaded = true;
         arr.forEach((p) => p && p.id && S.panels.set(p.id, p));
         if (!S.panels.has(S.curId)) S.curId = orderedPanels()[0]?.id || null;
+        
+        const voulu = new URLSearchParams(location.search).get("p");   // panneau demandé par la page « Analyse de panneaux »
+        if (S.panels.has(voulu)) { S.curId = voulu; writePrefs(); }
         renderAll(); renderMeta(true); return;
       }
       S.mode = "local"; loadLocal();
